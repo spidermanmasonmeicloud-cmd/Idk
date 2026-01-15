@@ -1,0 +1,36 @@
+from moviepy.editor import VideoFileClip, TextClip, CompositeVideoClip
+
+# 1. Load the original video
+video = VideoFileClip("input_video.mp4")
+
+# 2. Define the new lyrics and their timing
+lyrics = [
+    ("Where you go, I go", 0, 3),
+    ("What you see, I see", 3, 6),
+    ("I know I'd never be me", 6, 9),
+    ("Without the security", 9, 12),
+    ("Of your loving arms", 12, 15),
+    ("Keeping me from harm", 15, 18),
+    ("Put your hand in my hand", 18, 21),
+    ("And we'll stand", 21, 24)
+]
+
+# 3. Create text overlays
+text_clips = []
+for text, start, end in lyrics:
+    txt = (TextClip(text, fontsize=50, color='white', font='Arial-Bold')
+           .set_start(start)
+           .set_end(end)
+           .set_position(('center', 'center')))
+    text_clips.append(txt)
+
+# 4. Remove Watermarks (Method: Simple Crop)
+# Adjust these values based on where the TikTok logo is
+# x1, y1 is top left; x2, y2 is bottom right
+video_cropped = video.crop(x1=0, y1=50, x2=video.w, y2=video.h-50)
+
+# 5. Combine the video with the new text
+final_video = CompositeVideoClip([video_cropped] + text_clips)
+
+# 6. Save the result
+final_video.write_videofile("output_video.mp4", codec="libx264")
